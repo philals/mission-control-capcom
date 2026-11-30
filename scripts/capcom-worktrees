@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# capcom-worktrees list: one TSV line per linked git worktree of every repo directly under $CAPCOM_CODE (default ~/code):
+#   repo, path, branch, locked(0|1), changed tracked files, commits not on the upstream (-1 = no upstream)
+# capcom-worktrees remove <repo> <worktree-path>: remove one linked worktree (its branch is kept).
+set -euo pipefail
+code="${CAPCOM_CODE:-$HOME/code}"
+
+emit() {
+  local main="$1" path="$2" branch="$3" locked="$4" changed ahead
+  changed=$(git -C "$path" status --porcelain -uno 2>/dev/null | wc -l)
+  if git -C "$path" rev-parse '@{u}' >/dev/null 2>&1; then
+    ahead=$(git -C "$path" rev-list --count '@{u}..HEAD' 2>/dev/null || echo -1)
+  else
+    ahead=-1
+  fi
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$(basename "$main")" "$path" "$branch" "$locked" "$changed" "$ahead"
+}
+
+list() {
+  local main line path branch locked
+  for main in "$code"/*/; do
+    main="${main%/}"
+    [ -d "$main/.git" ] || continue
+    path="" branch="" locked=0
+    while IFS= read -r line; do
+      case "$line" in
+        "worktree "*) path="${line#worktree }"; branch=""; locked=0 ;;
+        "branch "*) branch="${line#branch refs/heads/}" ;;
+        locked*) locked=1 ;;
+        "") [ -n "$path" ] && [ "$path" != "$main" ] && [ -d "$path" ] && emit "$main" "$path" "$branch" "$locked"; path="" ;;
+      esac
+    done < <(git -C "$main" worktree list --porcelain; echo)
+  done
+}
+
+remove() {
+  local main="$code/$1" path="$2"
+  [ -d "$main/.git" ] || { echo "not a repo: $main" >&2; exit 1; }
+  [ "$path" != "$main" ] || { echo "refusing to remove the main checkout" >&2; exit 1; }
+  git -C "$main" worktree list --porcelain | grep -qxF "worktree $path" || { echo "not a worktree of $main: $path" >&2; exit 1; }
+  git -C "$main" worktree remove --force --force "$path"
+  git -C "$main" worktree prune
+}
+
+case "${1:-}" in
+  list) list ;;
+  remove) remove "${2:?repo}" "${3:?worktree path}" ;;
+  *) echo "usage: capcom-worktrees list | remove <repo-dir> <path>" >&2; exit 2 ;;
+esac

@@ -5,7 +5,7 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 home="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
-for name in capcom-prs capcom-agents capcom-board capcom-jira capcom-plan capcom-daily capcom-usage; do
+for name in capcom-prs capcom-agents capcom-board capcom-worktrees capcom-jira capcom-plan capcom-daily capcom-usage; do
   mod="$home/mods/$name"
   mkdir -p "$mod"
   cp herdr-mod/$name/*.js herdr-mod/$name/mod.json herdr-mod/shared/*.js "$mod/"
@@ -17,6 +17,7 @@ done
 mkdir -p "$HOME/.local/bin"
 install -m 755 scripts/capcom-jira-me "$HOME/.local/bin/capcom-jira-me"
 install -m 755 scripts/capcom-jira-move "$HOME/.local/bin/capcom-jira-move"
+install -m 755 scripts/capcom-worktrees "$HOME/.local/bin/capcom-worktrees"
 
 # capcom-daily runs the AWS, CodeArtifact, ECR and database scripts behind My Watch's Daily section.
 install -m 755 scripts/capcom-daily "$HOME/.local/bin/capcom-daily"

@@ -83,6 +83,17 @@ Click the Pokémon's name under it to copy `Krabby (t5h)`, its name and terminal
 
 `capcom tell <agent> "text"` sends a prompt to an agent, named by its Pokémon (`krabby`), its terminal (`t5h`, which also works without the panel) or both (`"Krabby (t5h)"`; the terminal wins, and it fails if that terminal is no longer that Pokémon). `capcom whois` lists them, read from `capcom.persona` in the app's `shared.json` (the app home is `$HERDR_APP_HOME`, default `~/.config/herdr-app`), so it works only while the Agents panel is running. The text reaches the other agent through `hc send` headed with the sender's Pokémon and how to answer. The `/agent-chat` skill teaches agents to use it.
 
+## capcom-worktrees: your git worktrees
+
+Between the Kanban and Jira in the CapCom panel: every linked git worktree of the repos directly under `~/code`, grouped by repo.
+Each row shows the branch, badges (`locked`, `N changed` tracked files, `N unpushed` or `not pushed`) and the open PRs in My Watch
+(open or watched) whose repo and branch match; a worktree with none says `no PR in My Watch`, and those sort first.
+
+- **✕** arms the delete (it turns red, `Delete?`, or `Discard?` if there are changes or unpushed commits); click again within 4 seconds to
+  remove the worktree. The branch is kept. A PR chip opens the PR.
+- Data is `scripts/capcom-worktrees` (installed to `~/.local/bin`): `list` and `remove <repo> <path>`. It refreshes every 30 seconds while the
+  panel is open, and on `↻`. Override the repos folder with `CAPCOM_CODE`.
+
 ## capcom-jira: your Jira tickets
 
 The tickets assigned to you, grouped by Jira status, under the Kanban in the CapCom panel. Tickets whose status category is Done are not fetched. Click a card to expand it.

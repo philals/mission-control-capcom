@@ -168,6 +168,17 @@
                   "min": 160
                 },
                 {
+                  "id": "worktrees",
+                  "type": "block",
+                  "content": {
+                    "mod": "capcom-worktrees"
+                  },
+                  "size": {
+                    "weight": 2
+                  },
+                  "min": 120
+                },
+                {
                   "id": "jira",
                   "type": "block",
                   "content": {
