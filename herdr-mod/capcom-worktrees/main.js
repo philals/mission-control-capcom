@@ -5,6 +5,7 @@ import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { exec, theme, shared, layout } from "herdr";
 import { SH, openUrl, dotColor } from "./pr-details.js";
+import { loadFold, setFold, foldTitle, foldedRoot } from "./fold.js";
 
 const EVERY_MS = 30 * 1000;
 const ARM_MS = 4000;
@@ -22,6 +23,8 @@ const sh = (args, options) => exec(SH[0], [...SH.slice(1), ...args], options);
 
 export default class CapcomWorktrees extends View {
   init(_props, cx) {
+    this.folded = loadFold("worktrees");
+    if (this.folded) setFold("worktrees", "worktrees", 2, true, false);
     this.trees = [];
     this.loaded = false;
     this.loading = false;
@@ -69,6 +72,13 @@ export default class CapcomWorktrees extends View {
   prsOf(tree) {
     const watch = shared("capcom.prs");
     return [...(watch?.open ?? []), ...(watch?.watching ?? [])].filter((p) => p.branch === tree.branch && p.repo.split("/").pop() === tree.repo);
+  }
+
+
+  toggleFold(cx) {
+    this.folded = !this.folded;
+    setFold("worktrees", "worktrees", 2, this.folded);
+    cx.notify();
   }
 
   say(cx, text, ok = true) {
@@ -158,6 +168,7 @@ export default class CapcomWorktrees extends View {
 
   render(_cx) {
     const t = theme();
+    if (this.folded) return foldedRoot("wt-root", t, foldTitle("worktrees", "WORKTREES", true, t, (cx) => this.toggleFold(cx), `${this.trees.length}`));
     const repos = new Map();
     for (const tree of this.trees) repos.set(tree.repo, [...(repos.get(tree.repo) ?? []), tree]);
     for (const list of repos.values()) list.sort((a, b) => this.prsOf(a).length - this.prsOf(b).length || a.branch.localeCompare(b.branch));
@@ -169,7 +180,7 @@ export default class CapcomWorktrees extends View {
     return v_flex().id("wt-root").size_full().bg(t.surface)
       .child(
         h_flex().gap(6).px(10).pt(10).pb(6).items_center().flex_none()
-          .child(div().text_size(13).font_semibold().text_color(t.foreground).child("WORKTREES"))
+          .child(foldTitle("worktrees", "WORKTREES", false, t, (cx) => this.toggleFold(cx)))
           .child(div().text_size(11).text_color(t.dim).child(`${this.trees.length}`))
           .child(div().flex_1())
           .child(

@@ -6,6 +6,7 @@ import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, HoverCard } from "gpui-base";
 import { run, theme, home, readTextFile, spaces, exec, shared, setShared, layout } from "herdr";
 import { capcom, openUrl, SH, dotColor, short, prDo, prDetails } from "./pr-details.js";
+import { loadFold, setFold, foldTitle, foldedRoot } from "./fold.js";
 
 const FETCH_MS = 5 * 60 * 1000;
 const RELOAD_MS = 30 * 1000;
@@ -42,6 +43,8 @@ const ago = (iso) => {
 
 export default class CapcomJira extends View {
   init(_props, cx) {
+    this.folded = loadFold("jira");
+    if (this.folded) setFold("jira", "jira", 2, true, false);
     this.issues = [];
     this.fetchedAt = null;
     this.stories = new Map();
@@ -182,6 +185,13 @@ export default class CapcomJira extends View {
         this.say(cx, String(e?.message ?? e), false);
       }
     });
+  }
+
+
+  toggleFold(cx) {
+    this.folded = !this.folded;
+    setFold("jira", "jira", 2, this.folded);
+    cx.notify();
   }
 
   say(cx, text, ok = true) {
@@ -417,6 +427,7 @@ export default class CapcomJira extends View {
 
   render(_cx) {
     const t = theme();
+    if (this.folded) return foldedRoot("jira-root", t, foldTitle("jira", "JIRA · ME", true, t, (cx) => this.toggleFold(cx), `${this.issues.length} open`));
     const groups = new Map();
     for (const i of this.issues) {
       const g = groups.get(i.status) ?? { kind: kindOf(i), issues: [] };
@@ -433,9 +444,8 @@ export default class CapcomJira extends View {
       .on_mouse_down("left", () => this.touch())
       .child(
         h_flex().gap(6).px(10).pt(10).pb(6).items_center().flex_none()
-          .child(div().text_size(13).font_semibold().text_color(t.foreground).child("JIRA · ME"))
+          .child(foldTitle("jira", "JIRA · ME", false, t, (cx) => this.toggleFold(cx)))
           .child(div().text_size(11).text_color(t.dim).child(`${this.issues.length} open`))
-          .child(div().flex_1())
           .child(div().text_size(11).text_color(t.dim).child(this.loading ? "updating…" : ago(this.fetchedAt)))
           .child(
             div().id("jira-refresh").px(6).py(2).rounded(4).text_size(11).text_color(t.muted).cursor_pointer()

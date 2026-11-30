@@ -83,6 +83,11 @@ Click the Pokémon's name under it to copy `Krabby (t5h)`, its name and terminal
 
 `capcom tell <agent> "text"` sends a prompt to an agent, named by its Pokémon (`krabby`), its terminal (`t5h`, which also works without the panel) or both (`"Krabby (t5h)"`; the terminal wins, and it fails if that terminal is no longer that Pokémon). `capcom whois` lists them, read from `capcom.persona` in the app's `shared.json` (the app home is `$HERDR_APP_HOME`, default `~/.config/herdr-app`), so it works only while the Agents panel is running. The text reaches the other agent through `hc send` headed with the sender's Pokémon and how to answer. The `/agent-chat` skill teaches agents to use it.
 
+## Folding the CapCom panel
+
+Each block in the CapCom panel (Kanban, Worktrees, Jira) folds to one line: click its chevron title (`▾` / `▸`). The choice is remembered per block
+(`<name>.collapsed` in the mod's local storage) and the freed room goes to the blocks still open. The helpers are in `shared/fold.js`.
+
 ## capcom-worktrees: your git worktrees
 
 Between the Kanban and Jira in the CapCom panel: every linked git worktree of the repos directly under `~/code`, grouped by repo.

@@ -4,6 +4,7 @@ import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { run, theme, home, readTextFile, spaces } from "herdr";
 import { capcom, openUrl, short, MERGED } from "./pr-details.js";
+import { loadFold, setFold, foldTitle, foldedRoot } from "./fold.js";
 
 const EVERY_MS = 5000;
 const STATUSES = [
@@ -33,6 +34,8 @@ const store = (k, v) => {
 
 export default class CapcomBoard extends View {
   init(_props, cx) {
+    this.folded = loadFold("board");
+    if (this.folded) setFold("board", "board", 3, true, false);
     this.stories = [];
     this.key = store("key");
     this.board = null;
@@ -327,6 +330,7 @@ export default class CapcomBoard extends View {
 
   render(cx) {
     const t = theme();
+    if (this.folded) return foldedRoot("board-root", t, foldTitle("board", "CAPCOM Kanban", true, t, (cx) => this.toggleFold(cx), this.key ?? ""));
     const tasks = this.board?.tasks ?? [];
     const stories = this.visibleStories();
     const story = this.stories.find((s) => s.key === this.key);
@@ -334,7 +338,7 @@ export default class CapcomBoard extends View {
     const header = v_flex().gap(6).px(10).pt(10).pb(6).flex_none()
       .child(
         h_flex().gap(6).items_center()
-          .child(div().flex_1().text_size(13).font_semibold().text_color(t.foreground).child("CAPCOM Kanban"))
+          .child(foldTitle("board", "CAPCOM Kanban", false, t, (cx) => this.toggleFold(cx)))
           .child(this.button("refresh", "↻", "Reload", () => this.load(cx), t))
           .child(this.button("show-done", this.showDone ? "☑ done" : "☐ done", "Show finished stories", () => {
             this.showDone = !this.showDone;
@@ -443,6 +447,13 @@ export default class CapcomBoard extends View {
           }).filter(Boolean),
         ),
       );
+  }
+
+
+  toggleFold(cx) {
+    this.folded = !this.folded;
+    setFold("board", "board", 3, this.folded);
+    cx.notify();
   }
 
   button(id, label, tip, onClick, t) {
