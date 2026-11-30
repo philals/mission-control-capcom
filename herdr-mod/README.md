@@ -30,6 +30,8 @@ Nothing runs until you press one.
   row runs just that step. **↻** checks whether AWS is signed in.
 - Click the **Daily** title to fold it to one line (three dots show where each step stands). It opens by itself when a step
   newly needs running: AWS not signed in (checked on start and every 5 minutes) or a token expired. What you choose stays until then.
+- **Link opening** restarts `xdg-document-portal` if it does not answer `GetMountPoint` within 3 seconds. When that service hangs, every
+  link opened from Slack or Claude Code waits 25 seconds before Firefox starts. It also runs with **▶ Run daily**.
 - The CodeArtifact and ECR rows count down from 12 hours after they last ran, and go red when expired.
 - **Informix** and **Postgres** restart the `informix-db` and `db-postgres` containers (Postgres also runs its migrations).
 - The work is done by `scripts/capcom-daily` (installed to `~/.local/bin`), which records each step in

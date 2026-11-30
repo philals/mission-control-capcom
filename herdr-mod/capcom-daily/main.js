@@ -1,4 +1,4 @@
-// Daily, under My Watch: the start-of-day scripts (AWS sign-in, CodeArtifact token, Docker login to ECR, pulling your recent repos) and the dev databases,
+// Daily, under My Watch: the start-of-day scripts (AWS sign-in, CodeArtifact token, Docker login to ECR, pulling your recent repos, fixing slow link opening) and the dev databases,
 // as buttons. Runs `capcom-daily`, which records each step in ~/.cache/capcom/daily/<step>. Nothing runs until you press a button.
 
 import { View, div } from "gpui-kit";
@@ -10,13 +10,14 @@ const TOKEN_MS = 12 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TICK_MS = 30 * 1000;
 const CHECK_MS = 5 * 60 * 1000;
-const OPEN_PX = 173, SHUT_PX = 34;
+const OPEN_PX = 196, SHUT_PX = 34;
 const GREEN = "#22c55e", AMBER = "#ffb000", RED = "#ff1f1f";
 const STEPS = [
   { id: "sso", label: "AWS sign-in", tip: "Sign in to AWS SSO (browser) if not already", life: 0 },
   { id: "codeartifact", label: "CodeArtifact", tip: "Write a fresh CodeArtifact token to ~/.gradle/gradle.properties", life: TOKEN_MS },
   { id: "ecr", label: "Docker · ECR", tip: "Log Docker in to ECR", life: TOKEN_MS },
   { id: "pull", label: "Pull repos", tip: "Pull the default branch of your 8 most recently used repos in ~/code (skips any that are on another branch or have changes)", life: DAY_MS },
+  { id: "links", label: "Link opening", tip: "Restart the document portal if it is hung, which makes every opened link wait 25 seconds", life: 0 },
 ];
 const DBS = [
   { id: "db", label: "Informix", tip: "Restart the informix-db container (needs the ECR login)" },

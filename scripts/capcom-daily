@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The daily scripts behind the Daily section of My Watch (the `phildaily`, `db` and `dbpg` functions of ~/code/.dotfiles).
-#   capcom-daily sso|codeartifact|ecr|pull|all|db|dbpg|check
+#   capcom-daily sso|codeartifact|ecr|pull|links|all|db|dbpg|check
 # Each step records "<epoch> <ok|fail> <message>" in ~/.cache/capcom/daily/<step>, which the panel reads. Secrets stay
 # in shell variables and pipes: never in output, in the status files or in a process's arguments.
 set -uo pipefail
@@ -78,15 +78,28 @@ pull() {
   record pull ok "$msg"
 }
 
+# Opening a link (xdg-open, gio open) first asks the Flatpak document portal for its mount point. When that service hangs
+# every click waits out the 25s D-Bus timeout. If it does not answer within 3s, restart it.
+links() {
+  local call=(busctl --user --timeout=3 call org.freedesktop.portal.Documents /org/freedesktop/portal/documents org.freedesktop.portal.Documents GetMountPoint)
+  if "${call[@]}" >/dev/null 2>&1; then record links ok "document portal answering"; return 0; fi
+  systemctl --user restart xdg-document-portal >/dev/null 2>&1 || { fail links "Could not restart the document portal"; return 1; }
+  sleep 2
+  "${call[@]}" >/dev/null 2>&1 || { fail links "Document portal still not answering after a restart"; return 1; }
+  record links ok "document portal was hung, restarted"
+}
+
 all() {
   sso || return 1
   local bad=0
   pull & p3=$!
+  links & p4=$!
   codeartifact & p1=$!
   ecr & p2=$!
   wait "$p1" || bad=1
   wait "$p2" || bad=1
   wait "$p3" || bad=1
+  wait "$p4" || bad=1
   return "$bad"
 }
 
@@ -122,6 +135,6 @@ check() {
 }
 
 case "${1:-}" in
-  sso | codeartifact | ecr | pull | all | db | dbpg | check) "$1" ;;
-  *) echo "usage: capcom-daily sso|codeartifact|ecr|pull|all|db|dbpg|check" >&2; exit 2 ;;
+  sso | codeartifact | ecr | pull | links | all | db | dbpg | check) "$1" ;;
+  *) echo "usage: capcom-daily sso|codeartifact|ecr|pull|links|all|db|dbpg|check" >&2; exit 2 ;;
 esac
