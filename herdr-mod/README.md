@@ -77,11 +77,11 @@ in `capcom-agents/pokemon.js`, tested by `node --test scripts/pokemon.test.mjs`.
 
 An agent row's top line is the Claude Code session name: what `/rename` sets, else the title Claude Code generates (the terminal's title). Hover it to see what the session was asked (the capcom note's task). Rename a session with `/rename` in Claude Code; the panel follows. The status line (`~/.claude/statusline-command.sh`) shows the same name first, then the branch, falling back to the folder when the session has no name.
 
-Click the Pokémon's name under it to copy `Krabby (t5h)`, its name and terminal (for `capcom tell`); the session id is no longer copyable from the panel (it is in the status line).
+Click the Pokémon's name under it to copy its terminal id (`t5h`), which is what `hc send` and `hc read` take; the session id is no longer copyable from the panel (it is in the status line).
 
-### Agents message each other by name
+### Agents message each other with `hc`
 
-`capcom tell <agent> "text"` sends a prompt to an agent, named by its Pokémon (`krabby`), its terminal (`t5h`, which also works without the panel) or both (`"Krabby (t5h)"`; the terminal wins, and it fails if that terminal is no longer that Pokémon). `capcom whois` lists them, read from `capcom.persona` in the app's `shared.json` (the app home is `$HERDR_APP_HOME`, default `~/.config/herdr-app`), so it works only while the Agents panel is running. The text reaches the other agent through `hc send` headed with the sender's Pokémon and how to answer. The `/agent-chat` skill teaches agents to use it.
+Agents talk by terminal id: `hc send t5h "text"` sends a prompt, `hc read t5h` reads the screen, `hc wait t5h` waits for it. The `/agent-chat` skill teaches agents to use them.
 
 ## Folding the CapCom panel
 
