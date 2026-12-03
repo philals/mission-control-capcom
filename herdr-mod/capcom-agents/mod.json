@@ -1,1 +1,36 @@
-{ "place": "none", "title": "Agents" }
+{
+  "place": "none",
+  "title": "Agents",
+  "palette": [
+    {
+      "title": "CapCom panel (Kanban, Worktrees, Jira)",
+      "command": "layout.toggle",
+      "args": {
+        "id": "capcom-panel"
+      },
+      "words": "capcom board kanban worktrees jira",
+      "group": "CapCom"
+    },
+    {
+      "title": "My Watch panel (PRs, Usage, Daily)",
+      "command": "layout.toggle",
+      "args": {
+        "id": "watch-panel"
+      },
+      "words": "capcom watch prs usage daily",
+      "group": "CapCom"
+    },
+    {
+      "title": "CapCom TUI in a new tab",
+      "command": "tab.new",
+      "args": {
+        "name": "capcom",
+        "argv": [
+          "capcom-tui"
+        ]
+      },
+      "words": "capcom tui agents",
+      "group": "CapCom"
+    }
+  ]
+}
