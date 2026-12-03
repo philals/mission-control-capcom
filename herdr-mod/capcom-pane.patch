@@ -12,7 +12,43 @@
  
  // Match the first visible tab frame, including the active child of a stack.
  function paneFrame(node) {
-@@ -64,23 +65,35 @@
+@@ -35,6 +36,26 @@
+   return cwd === h ? "~" : cwd.startsWith(h + "/") ? "~" + cwd.slice(h.length) : cwd;
+ }
+ 
++function programInk(theme, background) {
++  const rgb = [1, 3, 5].map(i => parseInt(background.slice(i, i + 2), 16));
++  const linear = channel => {
++    const srgb = channel / 255;
++    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
++  };
++  const light = 0.2126 * linear(rgb[0]) + 0.7152 * linear(rgb[1]) + 0.0722 * linear(rgb[2]);
++  const black = (light + 0.05) / 0.05;
++  const white = 1.05 / (light + 0.05);
++  const ink = black >= white ? 0 : 255;
++  const mix = weight => "#" + rgb.map(channel =>
++    Math.round(channel + (ink - channel) * weight).toString(16).padStart(2, "0")
++  ).join("");
++  const foreground = mix(1);
++  return {
++    ...theme, foreground, muted: foreground, dim: mix(0.78), hover: mix(0.12),
++    accent: foreground, working: foreground, blocked: foreground, done: foreground,
++  };
++}
++
+ export default class Pane extends View {
+   init() { this.hovered = false; }
+ 
+@@ -57,30 +78,43 @@
+   }
+ 
+   render(cx) {
+-    const t = theme();
+     const p = this.me();
+     if (!p) return div();
++    const background = p.program_background;
++    const t = background ? programInk(theme(), background) : theme();
+     const name = p.name || ((p.program?.agent || p.program?.shell) && p.program.name) || p.title || p.program?.name || "shell";
      const pic = icon(p.program, 14, t.dim);
      const st = p.status;
      const pane = p.pane;
@@ -27,7 +63,8 @@
        .gap(8)
 +      .when(Boolean(id), el => el.pl(0))
        .items_center()
-       .bg(t.background)
+-      .bg(t.background)
++      .when(!background, el => el.bg(t.background))
        .when(bottom, el => el.border_t(1))
        .when(!bottom, el => el.border_b(1))
 -      .border_color(t.border)

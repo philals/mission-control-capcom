@@ -102,6 +102,7 @@
                     },
                     "reveal": "always",
                     "height": 34,
+                    "program_background": true,
                     "position": "bottom"
                   },
                   "background": "background",
@@ -109,6 +110,7 @@
                     "width": 1,
                     "color": "border"
                   },
+                  "veil": 0.15,
                   "focus": {
                     "width": 1,
                     "color": "accent"
