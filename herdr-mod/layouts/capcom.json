@@ -93,6 +93,7 @@
             {
               "id": "main",
               "type": "block",
+              "background": "chrome",
               "content": {
                 "tab": "active",
                 "pane": {
@@ -115,7 +116,10 @@
                     "width": 1,
                     "color": "accent"
                   },
-                  "radius": 10,
+                  "corners": {
+                    "radii": [11, 11, 11, 11],
+                    "outside": "chrome"
+                  },
                   "gap": 8,
                   "lone": true
                 }
