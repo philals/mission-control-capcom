@@ -564,9 +564,10 @@ export default class Agents extends View {
     const urgency = new Map(list.map((a) => [a.address, Math.max(this.rank(a), ...this.tree(all, a.address).map((s) => RANK[kidStatus(s.t, this.listed)] ?? 0))]));
     const rankOf = (a) => urgency.get(a.address);
     if (byPriority) list = [...list].sort((x, y) => rankOf(y) - rankOf(x) || this.since(y) - this.since(x) || y.seq - x.seq);
+    const active = collapsed ? null : list.find((a) => a.focused && !a.pinned);
     const pinned = list.filter((a) => a.pinned);
-    const rest = list.filter((a) => !a.pinned);
-    list = [...pinned, ...rest];
+    const rest = list.filter((a) => !a.pinned && a !== active);
+    list = [...(active ? [active] : []), ...pinned, ...rest];
     setAgentOrder(list.map((a) => a.address));
 
     const withKids = (a, i) => {
@@ -701,7 +702,8 @@ export default class Agents extends View {
         .child(asking ? "Close?" : svg("mods/workspace-chrome/x.svg").size(13));
       // Under a space header the space goes without saying; an automatic tab number says nothing.
       // Without a space header above (priority, pinned) the row names its space.
-      const full = byPriority || isPinned;
+      const isActive = a === active;
+      const full = byPriority || isPinned || isActive;
       const name = full ? a.space_name || label(a) : more ?? (/^\d+$/.test(label(a)) ? a.program?.name || label(a) : label(a));
       const rowH = mon ? (model || hasPrs ? 58 : 46) : AV + (model || hasPrs ? 14 : 6);
       const AVS = rowH - 12;
@@ -758,13 +760,14 @@ export default class Agents extends View {
         .when(Boolean(machine), el => el.child(div().text_size(10).text_color(t.dim).child(machine)))
         .when(subs.length > 0, el => el.child(fold(a, subs)))
         .when(Boolean(ball), (el) => el.child(this.shakingBall(ball, tight ? 24 : 30)))
-        .when(!ball && !alert, (el) => el.child(this.status(t, a, byPriority && !isPinned)))
+        .when(!ball && !alert, (el) => el.child(this.status(t, a, byPriority && !isPinned && !isActive)))
         .when(showActions, el => el.child(h_flex().absolute().top(2).right(3).gap(2).rounded(5).bg(t.background).child(pin).child(close)));
     };
 
     // Groups in list order: spaces (grouped) or priority sections. Agents of a
     // space are next to each other in agents(), so neighbours make a group.
-    const groups = pinned.length ? [{ id: "pinned", label: "Pinned", status: null, members: pinned }] : [];
+    const groups = active ? [{ id: "active", label: "Active", status: null, members: [active] }] : [];
+    if (pinned.length) groups.push({ id: "pinned", label: "Pinned", status: null, members: pinned });
     for (const a of rest) {
       const r = rankOf(a) || RANK.idle;
       const id = byPriority ? `sec-${r}` : `sp-${a.space}`;
@@ -793,7 +796,7 @@ export default class Agents extends View {
           cx.notify();
         })
         .child(div().truncate().text_color(t[g.status] ?? t.dim).child(g.label))
-        .when(byPriority || !open, (el) => el.child(div().text_color(t.dim).child(String(g.members.length))))
+        .when((byPriority || !open) && g.id !== "active", (el) => el.child(div().text_color(t.dim).child(String(g.members.length))))
         .child(div().flex_1())
         .when(!open, (el) => el
           .when(!byPriority && top && top !== "idle", (el) => el.child(this.status(t, { status: top }, true)))
